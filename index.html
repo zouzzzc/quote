@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="纸板报价">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0ea5e9">
+  <title>纸板报价系统</title>
+  
+  <!-- PWA图标 -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%230ea5e9' width='100' height='100' rx='20'/><text x='50' y='65' font-size='50' text-anchor='middle' fill='white'>📦</text></svg>">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* 防止iOS双击缩放 */
+    * { touch-action: manipulation; }
+    /* 安全区域适配 */
+    body { padding-bottom: env(safe-area-inset-bottom); }
+    nav { padding-bottom: env(safe-area-inset-bottom); }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 pb-20">
+  <!-- 顶栏 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+    <div class="max-w-lg mx-auto px-4 py-3">
+      <h1 class="text-lg font-bold text-slate-700">纸板报价系统</h1>
+    </div>
+  </header>
+
+  <main id="main" class="max-w-lg mx-auto px-4 py-4"></main>
+
+  <!-- 底部导航 -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-50">
+    <div class="max-w-lg mx-auto flex">
+      <button onclick="switchTab('board')" id="tab-board" class="flex-1 py-3 flex flex-col items-center gap-1 text-sky-500">
+        <svg class="w-5 h-5 stroke-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        <span class="text-xs font-medium">纸板</span>
+      </button>
+      <button onclick="switchTab('carton')" id="tab-carton" class="flex-1 py-3 flex flex-col items-center gap-1 text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+        <span class="text-xs font-medium">纸箱</span>
+      </button>
+      <button onclick="switchTab('paper')" id="tab-paper" class="flex-1 py-3 flex flex-col items-center gap-1 text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span class="text-xs font-medium">原纸</span>
+      </button>
+      <button onclick="switchTab('history')" id="tab-history" class="flex-1 py-3 flex flex-col items-center gap-1 text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-xs font-medium">历史</span>
+      </button>
+      <button onclick="switchTab('settings')" id="tab-settings" class="flex-1 py-3 flex flex-col items-center gap-1 text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="text-xs font-medium">设置</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // ===================== 数据 =====================
+    let categories = [
+      { id: 'kraft', name: '普通牛卡', color: 'from-amber-400 to-orange-500', forFace: true, forCore: true, order: 1 },
+      { id: 'high-kraft', name: '高强牛卡', color: 'from-orange-500 to-red-500', forFace: true, forCore: true, order: 2 },
+      { id: 'white', name: '白挂面', color: 'from-slate-300 to-slate-500', forFace: true, forCore: false, order: 3 },
+      { id: 'durian', name: '榴莲黄', color: 'from-yellow-400 to-amber-500', forFace: true, forCore: false, order: 4 },
+      { id: 'core', name: '芯瓦纸', color: 'from-sky-400 to-blue-500', forFace: false, forCore: true, order: 5 },
+      { id: 'high-burst', name: '高耐破', color: 'from-rose-400 to-pink-500', forFace: true, forCore: true, order: 6 },
+    ];
+
+    let papers = [
+      // 玖龙 - 瓦纸 (美金)
+      { id: 'jl-hw105', categoryId: 'core', code: '1', supplier: '玖龙', name: '海瓦105g', gsm: 105, price: 375, shipping: 0, currency: 'USD' },
+      { id: 'jl-hw125', categoryId: 'core', code: '2', supplier: '玖龙', name: '海瓦125g', gsm: 125, price: 375, shipping: 0, currency: 'USD' },
+      // 玖龙 - 高耐破(AAA牛卡) (美金)
+      { id: 'jl-jz160', categoryId: 'high-burst', code: 'N', supplier: '玖龙', name: '玖再160g', gsm: 160, price: 500, shipping: 0, currency: 'USD' },
+      { id: 'jl-jz190', categoryId: 'high-burst', code: 'Y', supplier: '玖龙', name: '玖再190g', gsm: 190, price: 500, shipping: 0, currency: 'USD' },
+      { id: 'jl-jz230', categoryId: 'high-burst', code: 'T', supplier: '玖龙', name: '玖再230g', gsm: 230, price: 500, shipping: 0, currency: 'USD' },
+      // 玖龙 - 普通牛卡 (美金)
+      { id: 'jl-hz125', categoryId: 'kraft', code: 'K', supplier: '玖龙', name: '海再125g', gsm: 125, price: 420, shipping: 0, currency: 'USD' },
+      { id: 'jl-hz140', categoryId: 'kraft', code: 'P', supplier: '玖龙', name: '海再140g', gsm: 140, price: 410, shipping: 0, currency: 'USD' },
+      // 太阳 - 普通牛卡 (美金)
+      { id: 'ty-100', categoryId: 'kraft', code: 'B', supplier: '太阳', name: '100', gsm: 100, price: 411, shipping: 0, currency: 'USD' },
+      { id: 'ty-160', categoryId: 'kraft', code: 'R', supplier: '太阳', name: '160', gsm: 160, price: 381, shipping: 0, currency: 'USD' },
+      { id: 'ty-190', categoryId: 'kraft', code: 'H', supplier: '太阳', name: '190', gsm: 190, price: 381, shipping: 0, currency: 'USD' },
+      // 理文 - 普通牛卡 (美金)
+      { id: 'lw-250', categoryId: 'kraft', code: 'S', supplier: '理文', name: '250', gsm: 250, price: 440, shipping: 0, currency: 'USD' },
+      // 理文 - 白挂面 (美金)
+      { id: 'lw-w140', categoryId: 'white', code: 'W', supplier: '理文', name: '白面140', gsm: 140, price: 645, shipping: 0, currency: 'USD' },
+      { id: 'lw-w170', categoryId: 'white', code: 'X', supplier: '理文', name: '白面170', gsm: 170, price: 645, shipping: 0, currency: 'USD' },
+      // SCG - 瓦纸/夹心 (泰铢)
+      { id: 'scg-cf90', categoryId: 'core', code: '9', supplier: 'SCG', name: 'CF90', gsm: 90, price: 14250, shipping: 0, currency: 'THB' },
+      { id: 'scg-ca150', categoryId: 'core', code: '5', supplier: 'SCG', name: 'CA150', gsm: 150, price: 13250, shipping: 0, currency: 'THB' },
+      { id: 'scg-caf185', categoryId: 'core', code: '8', supplier: 'SCG', name: 'CAF185', gsm: 185, price: 13500, shipping: 0, currency: 'THB' },
+      // SCG - 工业黄 (泰铢)
+      { id: 'scg-ta125', categoryId: 'durian', code: 'D', supplier: 'SCG', name: 'TA125', gsm: 125, price: 21500, shipping: 0, currency: 'THB' },
+    ];
+
+    let fluteFactors = { A: 1.52, B: 1.36, C: 1.48, E: 1.26 };
+    let wasteFactor = 1.08;
+    let processFees = { glue: 0.15, steam: 0.12, labor: 0.25, electric: 0.08, other: 0.10 };
+    let defaultRates = { CNY: 4.85, USD: 34.5 };
+
+    const FLUTE_OPTIONS = {
+      2: ['A', 'B', 'C', 'E'],
+      3: ['A', 'B', 'C', 'E'],
+      4: ['AB', 'BC', 'BE', 'CE'],
+      5: ['AB', 'BC', 'BE', 'CE'],
+      7: ['ABC', 'BCE', 'ABE'],
+    };
+
+    // 状态
+    let activeTab = 'board';
+    let layers = 5;
+    let fluteType = 'BC';
+    let board = [
+      { pos: 'face', categoryId: 'kraft', paperId: 'jl-hz125' },
+      { pos: 'flute1', categoryId: 'core', paperId: 'jl-hw105' },
+      { pos: 'core', categoryId: 'core', paperId: 'jl-hw125' },
+      { pos: 'flute2', categoryId: 'core', paperId: 'jl-hw105' },
+      { pos: 'back', categoryId: 'kraft', paperId: 'jl-hz125' },
+    ];
+    let cartonSize = { length: 400, width: 300, height: 250 };
+    let cartonExtra = { width: 40, height: 20 }; // 加宽、加高
+    let cartonProcessFee = 0; // 单个纸箱加工费
+    let cartonQty = 1000;
+    let cartonProfit = 20; // 毛利率%
+    let history = [];
+    let settingTab = 'category';
+    let expandedCategory = 'kraft';
+    let openDropdown = null;
+    let showCalcDetail = false; // 是否显示计算过程
+
+    // ===================== 工具函数 =====================
+    const getPaper = (id) => papers.find(p => p.id === id);
+    const getCategory = (id) => categories.find(c => c.id === id);
+    const getPapersByCategory = (catId) => papers.filter(p => p.categoryId === catId);
+    // 使用defaultRates统一汇率，价格+运费一起换算
+    const toTHB = (price, shipping, currency) => {
+      const total = (price || 0) + (shipping || 0);
+      if (currency === 'THB') return total;
+      if (currency === 'USD') return total * defaultRates.USD;
+      if (currency === 'CNY') return total * defaultRates.CNY;
+      return total;
+    };
+    const isFacePos = (pos) => pos === 'face' || pos === 'back';
+    const getAvailableCats = (pos) => {
+      const isFace = isFacePos(pos);
+      return categories.filter(c => isFace ? c.forFace : c.forCore).sort((a, b) => a.order - b.order);
+    };
+
+    // 计算纸板
+    function calcBoard() {
+      let fluteIdx = 0, paperCost = 0;
+      const details = [];
+      const fluteChars = fluteType.split('');
+
+      for (const layer of board) {
+        const paper = getPaper(layer.paperId);
+        const cat = getCategory(layer.categoryId);
+        if (!paper) { details.push({ paper: null, cat, sqPrice: 0 }); continue; }
+
+        // 步骤1: (出厂价+运费)转泰铢
+        const priceTHB = toTHB(paper.price, paper.shipping, paper.currency);
+        
+        // 步骤2: 瓦楞系数
+        let factor = 1;
+        let fluteChar = null;
+        if (layer.pos.startsWith('flute') && fluteChars[fluteIdx]) {
+          fluteChar = fluteChars[fluteIdx];
+          factor = fluteFactors[fluteChar] || 1;
+          fluteIdx++;
+        }
+
+        // 步骤3: 计算每平方价格
+        // 公式: (克重/1000) * (吨价THB/1000) * 瓦楞系数 = 每平方价格
+        const sqPrice = (paper.gsm / 1000) * (priceTHB / 1000) * factor;
+        paperCost += sqPrice;
+        
+        details.push({ 
+          paper, cat, sqPrice, fluteChar, factor,
+          priceTHB, // 泰铢吨价
+          calcStr: `${paper.gsm}/1000 × ${priceTHB.toFixed(0)}/1000 × ${factor} = ${sqPrice.toFixed(4)}`
+        });
+      }
+
+      const totalProcess = Object.values(processFees).reduce((a, b) => a + b, 0);
+      // 纸张成本 × 损耗系数 + 加工费 = 售出价格
+      const costPrice = paperCost * wasteFactor + totalProcess;
+      const codeStr = details.map(d => d.paper?.code || '?').join('');
+      const gsmStr = details.map(d => d.paper?.gsm || '?').join('+');
+
+      return { 
+        details, 
+        paperCost,      // 纸张成本（不含损耗和加工费）
+        totalProcess,   // 加工费合计
+        wasteFactor,    // 损耗系数
+        costPrice,      // 成本价
+        sellPrice: costPrice, 
+        codeStr, 
+        gsmStr 
+      };
+    }
+
+    // 计算纸箱
+    function calcCarton(boardResult) {
+      const { length, width, height } = cartonSize;
+      const { width: extraW, height: extraH } = cartonExtra;
+      // 纸板尺寸：长 = (长+宽)*2 + 加宽，宽 = 宽+高 + 加高
+      const boardLength = (length + width) * 2 + extraW;
+      const boardWidth = width + height + extraH;
+      // 面积（平方米）
+      const area = (boardLength * boardWidth) / 1000000;
+      // 纸箱单价 = 面积 × 平方单价 + 加工费
+      const unitCost = area * boardResult.sellPrice + cartonProcessFee;
+      // 含毛利单价
+      const unitPrice = unitCost / (1 - cartonProfit / 100);
+      // 总价
+      const totalPrice = unitPrice * cartonQty;
+      return { boardLength, boardWidth, area, unitCost, unitPrice, totalPrice };
+    }
+
+    // 切换层数
+    function changeLayers(n) {
+      layers = n;
+      const defFace = papers.find(p => p.categoryId === 'kraft')?.id;
+      const defCore = papers.find(p => p.categoryId === 'core')?.id;
+      
+      if (n === 2) {
+        board = [
+          { pos: 'flute1', categoryId: 'core', paperId: defCore },
+          { pos: 'back', categoryId: 'kraft', paperId: defFace },
+        ];
+        fluteType = 'B';
+      } else if (n === 3) {
+        board = [
+          { pos: 'face', categoryId: 'kraft', paperId: defFace },
+          { pos: 'flute1', categoryId: 'core', paperId: defCore },
+          { pos: 'back', categoryId: 'kraft', paperId: defFace },
+        ];
+        fluteType = 'B';
+      } else if (n === 4) {
+        board = [
+          { pos: 'flute1', categoryId: 'core', paperId: defCore },
+          { pos: 'core', categoryId: 'core', paperId: defCore },
+          { pos: 'flute2', categoryId: 'core', paperId: defCore },
+          { pos: 'back', categoryId: 'kraft', paperId: defFace },
+        ];
+        fluteType = 'BC';
+      } else if (n === 5) {
+        board = [
+          { pos: 'face', categoryId: 'kraft', paperId: defFace },
+          { pos: 'flute1', categoryId: 'core', paperId: defCore },
+          { pos: 'core', categoryId: 'core', paperId: defCore },
+          { pos: 'flute2', categoryId: 'core', paperId: defCore },
+          { pos: 'back', categoryId: 'kraft', paperId: defFace },
+        ];
+        fluteType = 'BC';
+      } else {
+        board = [
+          { pos: 'face', categoryId: 'kraft', paperId: defFace },
+          { pos: 'flute1', categoryId: 'core', paperId: defCore },
+          { pos: 'core1', categoryId: 'core', paperId: defCore },
+          { pos: 'flute2', categoryId: 'core', paperId: defCore },
+          { pos: 'core2', categoryId: 'core', paperId: defCore },
+          { pos: 'flute3', categoryId: 'core', paperId: defCore },
+          { pos: 'back', categoryId: 'kraft', paperId: defFace },
+        ];
+        fluteType = 'BCE';
+      }
+      render();
+    }
+
+    function setFluteType(type) {
+      fluteType = type;
+      render();
+    }
+
+    function selectCategory(idx, catId) {
+      const catPapers = getPapersByCategory(catId);
+      board[idx].categoryId = catId;
+      board[idx].paperId = catPapers[0]?.id || board[idx].paperId;
+      openDropdown = null;
+      render();
+    }
+
+    function selectPaper(idx, paperId) {
+      board[idx].paperId = paperId;
+      render();
+    }
+
+    function toggleDropdown(idx) {
+      openDropdown = openDropdown === idx ? null : idx;
+      render();
+    }
+
+    function toggleCalcDetail() {
+      showCalcDetail = !showCalcDetail;
+      render();
+    }
+
+    function copyResult() {
+      const result = calcBoard();
+      const text = `${layers}层${fluteType}楞 | ${result.codeStr} | ${result.gsmStr} | ฿${result.sellPrice.toFixed(4)}/㎡`;
+      navigator.clipboard.writeText(text);
+      alert('已复制!');
+    }
+
+    function saveToHistory() {
+      const boardResult = calcBoard();
+      const cartonResult = calcCarton(boardResult);
+      history.unshift({
+        id: Date.now(),
+        time: new Date().toLocaleString(),
+        layers, fluteType,
+        code: boardResult.codeStr,
+        gsm: boardResult.gsmStr,
+        boardPrice: boardResult.sellPrice,
+        size: { ...cartonSize },
+        extra: { ...cartonExtra },
+        processFee: cartonProcessFee,
+        profit: cartonProfit,
+        qty: cartonQty,
+        boardLength: cartonResult.boardLength,
+        boardWidth: cartonResult.boardWidth,
+        area: cartonResult.area,
+        unitCost: cartonResult.unitCost,
+        unitPrice: cartonResult.unitPrice,
+        totalPrice: cartonResult.totalPrice,
+      });
+      if (history.length > 50) history.pop();
+      saveData();
+      render();
+      alert('已保存!');
+    }
+
+    function resetCarton() {
+      cartonSize = { length: 0, width: 0, height: 0 };
+      cartonExtra = { width: 40, height: 20 };
+      cartonProcessFee = 0;
+      cartonQty = 1000;
+      cartonProfit = 20;
+      render();
+    }
+
+    function shareCarton() {
+      const boardResult = calcBoard();
+      const cartonResult = calcCarton(boardResult);
+      const text = `纸箱报价
+纸板: ${layers}层${fluteType}楞 ${boardResult.codeStr}
+尺寸: ${cartonSize.length}×${cartonSize.width}×${cartonSize.height}mm
+纸板: ${cartonResult.boardLength}×${cartonResult.boardWidth}mm
+面积: ${cartonResult.area.toFixed(4)}㎡
+单价: ฿${cartonResult.unitPrice.toFixed(2)}
+数量: ${cartonQty}个
+总价: ฿${cartonResult.totalPrice.toFixed(2)}`;
+      navigator.clipboard.writeText(text);
+      alert('已复制到剪贴板!');
+    }
+
+    // ===================== 切换Tab =====================
+    function switchTab(tab) {
+      activeTab = tab;
+      openDropdown = null;
+      document.querySelectorAll('nav button').forEach(btn => {
+        btn.classList.remove('text-sky-500');
+        btn.classList.add('text-slate-400');
+        btn.querySelector('svg').classList.remove('stroke-2');
+      });
+      const activeBtn = document.getElementById('tab-' + tab);
+      activeBtn.classList.remove('text-slate-400');
+      activeBtn.classList.add('text-sky-500');
+      activeBtn.querySelector('svg').classList.add('stroke-2');
+      render();
+    }
+
+    // ===================== 渲染 =====================
+    function render() {
+      const main = document.getElementById('main');
+      const boardResult = calcBoard();
+      const cartonResult = calcCarton(boardResult);
+
+      if (activeTab === 'board') {
+        main.innerHTML = renderBoardPage(boardResult);
+      } else if (activeTab === 'carton') {
+        main.innerHTML = renderCartonPage(boardResult, cartonResult);
+      } else if (activeTab === 'paper') {
+        main.innerHTML = renderPaperPage();
+      } else if (activeTab === 'history') {
+        main.innerHTML = renderHistoryPage();
+      } else if (activeTab === 'settings') {
+        main.innerHTML = renderSettingsPage();
+      }
+    }
+
+    function renderBoardPage(result) {
+      const layerBtns = [2, 3, 4, 5, 7].map(n => `
+        <button onclick="changeLayers(${n})" class="w-8 h-8 rounded-lg font-bold text-sm transition-all ${layers === n ? 'bg-sky-100 text-sky-700 border border-sky-300' : 'bg-white text-slate-400 border border-slate-200'}">${n}</button>
+      `).join('');
+
+      const fluteBtns = (FLUTE_OPTIONS[layers] || []).map(type => `
+        <button onclick="setFluteType('${type}')" class="px-2 py-1 rounded text-xs font-medium transition-all ${fluteType === type ? 'bg-sky-100 text-sky-700 border border-sky-300' : 'bg-white text-slate-400 border border-slate-200'}">${type}</button>
+      `).join('');
+
+      const layerRows = board.map((layer, idx) => {
+        const detail = result.details[idx];
+        const categoryPapers = getPapersByCategory(layer.categoryId);
+        const cat = getCategory(layer.categoryId);
+        const availCats = getAvailableCats(layer.pos);
+
+        const paperBtns = categoryPapers.map(p => `
+          <button onclick="selectPaper(${idx}, '${p.id}')" class="px-2.5 py-1 rounded text-xs font-bold transition-all ${layer.paperId === p.id ? 'bg-sky-500 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}">${p.code}</button>
+        `).join('');
+
+        const dropdownOptions = availCats.map(c => `
+          <button onclick="selectCategory(${idx}, '${c.id}')" class="w-full px-3 py-2 text-left text-sm hover:bg-sky-50 ${layer.categoryId === c.id ? 'bg-sky-50 text-sky-700' : 'text-slate-600'}">${c.name}</button>
+        `).join('');
+
+        // 显示计算详情
+        const paper = detail?.paper;
+        const currencySymbol = paper?.currency === 'USD' ? '$' : (paper?.currency === 'CNY' ? '¥' : '฿');
+        const rateUsed = paper?.currency === 'USD' ? defaultRates.USD : (paper?.currency === 'CNY' ? defaultRates.CNY : 1);
+        const calcInfo = paper ? `${paper.name} | ${currencySymbol}${paper.price}×${rateUsed}=${detail.priceTHB?.toFixed(0)}฿/吨 | ${detail.calcStr}` : '';
+
+        return `
+          <div class="px-4 py-3 border-b border-slate-100 last:border-0">
+            <div class="flex items-center gap-3">
+              <div class="relative flex-shrink-0">
+                <button onclick="toggleDropdown(${idx})" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 bg-sky-50 text-sky-700 border border-sky-200">
+                  ${cat?.name || '选择'}
+                  <svg class="w-3 h-3 transition-transform ${openDropdown === idx ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                ${openDropdown === idx ? `<div class="absolute top-full left-0 mt-1 bg-white rounded-lg shadow-lg border border-slate-200 py-1 z-50 min-w-[100px]">${dropdownOptions}</div>` : ''}
+              </div>
+              <div class="flex gap-1.5 flex-1 overflow-x-auto hide-scrollbar">${paperBtns}</div>
+              <span class="text-sm font-bold text-sky-600 flex-shrink-0">฿${detail?.sqPrice?.toFixed(4) || '0.0000'}</span>
+            </div>
+            ${showCalcDetail ? `<div class="text-xs text-slate-400 mt-1 pl-1">${calcInfo}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      // 计算过程详情
+      const calcDetail = `
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-2 text-xs">
+          <div class="font-bold text-slate-600 mb-2">📐 计算过程</div>
+          <div class="text-slate-500">
+            <span class="text-slate-700">公式:</span> (克重g ÷ 1000) × (吨价฿ ÷ 1000) × 瓦楞系数 = 每平方价格
+          </div>
+          <div class="text-slate-500">
+            <span class="text-slate-700">汇率:</span> $1 = ${defaultRates.USD}฿ | ¥1 = ${defaultRates.CNY}฿
+          </div>
+          <div class="border-t border-slate-200 pt-2 mt-2">
+            <div class="flex justify-between">
+              <span>纸张成本合计:</span>
+              <span class="font-medium">฿${result.paperCost.toFixed(4)}/㎡</span>
+            </div>
+            <div class="flex justify-between">
+              <span>× 损耗系数 ${result.wasteFactor}:</span>
+              <span class="font-medium">฿${(result.paperCost * result.wasteFactor).toFixed(4)}/㎡</span>
+            </div>
+            <div class="flex justify-between">
+              <span>+ 加工费:</span>
+              <span class="font-medium">฿${result.totalProcess.toFixed(2)}/㎡</span>
+            </div>
+            <div class="flex justify-between text-sky-600 font-bold border-t border-slate-300 pt-1 mt-1">
+              <span>= 售出价格:</span>
+              <span>฿${result.sellPrice.toFixed(4)}/㎡</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-white rounded-xl border border-slate-200">
+            <div class="px-4 py-3 flex items-center justify-between bg-slate-50 border-b border-slate-200 rounded-t-xl">
+              <span class="text-sm font-bold text-slate-600">纸板</span>
+              <div class="flex items-center gap-2">
+                <div class="flex gap-1">${layerBtns}</div>
+                <div class="flex gap-1 ml-2 pl-2 border-l border-slate-200">${fluteBtns}</div>
+              </div>
+            </div>
+            <div class="relative">${layerRows}</div>
+            <div class="px-4 py-3 bg-sky-50 border-t border-sky-100 rounded-b-xl">
+              <div class="flex items-center justify-between">
+                <div class="text-sm text-slate-500">
+                  代号: <span class="font-medium text-slate-700">${result.codeStr}</span>
+                  <span class="mx-2">|</span>
+                  克重: <span class="font-medium text-slate-700">${result.gsmStr}</span>
+                </div>
+                <div>
+                  <span class="text-xl font-bold text-sky-600">฿${result.sellPrice.toFixed(4)}</span>
+                  <span class="text-slate-400 text-sm ml-1">/㎡</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          ${showCalcDetail ? calcDetail : ''}
+          <div class="flex gap-3">
+            <button onclick="toggleCalcDetail()" class="flex-1 py-3 bg-white text-slate-500 font-medium rounded-xl border border-slate-200 flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+              ${showCalcDetail ? '隐藏计算' : '显示计算'}
+            </button>
+            <button onclick="changeLayers(${layers})" class="flex-1 py-3 bg-white text-slate-500 font-medium rounded-xl border border-slate-200 flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              重置
+            </button>
+            <button onclick="copyResult()" class="flex-1 py-3 bg-sky-500 text-white font-medium rounded-xl flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              复制
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCartonPage(boardResult, cartonResult) {
+      return `
+        <div class="space-y-4">
+          <!-- 当前纸板信息 -->
+          <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-sky-600">${layers}层${fluteType}楞</span>
+              <span class="text-xs text-slate-400">${boardResult.codeStr}</span>
+              <span class="font-bold text-sky-600">฿${boardResult.sellPrice.toFixed(4)}/㎡</span>
+            </div>
+          </div>
+
+          <!-- 纸箱尺寸输入 -->
+          <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-4">
+            <!-- 长宽高 -->
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="text-xs text-slate-400 block mb-1">长</label>
+                <input type="number" value="${cartonSize.length}" onchange="cartonSize.length=parseInt(this.value)||0;render()" class="w-full px-3 py-2 border-b border-slate-300 text-center font-medium bg-transparent focus:outline-none focus:border-sky-500" />
+              </div>
+              <div>
+                <label class="text-xs text-slate-400 block mb-1">宽</label>
+                <input type="number" value="${cartonSize.width}" onchange="cartonSize.width=parseInt(this.value)||0;render()" class="w-full px-3 py-2 border-b border-slate-300 text-center font-medium bg-transparent focus:outline-none focus:border-sky-500" />
+              </div>
+              <div>
+                <label class="text-xs text-slate-400 block mb-1">高</label>
+                <input type="number" value="${cartonSize.height}" onchange="cartonSize.height=parseInt(this.value)||0;render()" class="w-full px-3 py-2 border-b border-slate-300 text-center font-medium bg-transparent focus:outline-none focus:border-sky-500" />
+              </div>
+            </div>
+            
+            <!-- 加宽加高 -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs text-slate-400 block mb-1">加宽</label>
+                <input type="number" value="${cartonExtra.width}" onchange="cartonExtra.width=parseInt(this.value)||0;render()" class="w-full px-3 py-2 border-b border-slate-300 text-center font-medium bg-transparent focus:outline-none focus:border-sky-500" />
+              </div>
+              <div>
+                <label class="text-xs text-slate-400 block mb-1">加高</label>
+                <input type="number" value="${cartonExtra.height}" onchange="cartonExtra.height=parseInt(this.value)||0;render()" class="w-full px-3 py-2 border-b border-slate-300 text-center font-medium bg-transparent focus:outline-none focus:border-sky-500" />
+              </div>
+            </div>
+
+            <!-- 纸板尺寸（自动计算） -->
+            <div class="grid grid-cols-2 gap-3 pt-2">
+              <div>
+                <label class="text-xs text-slate-400 block mb-1">纸板长</label>
+                <div class="w-full px-3 py-2 border-b border-slate-200 text-center font-bold text-sky-600 bg-slate-50">${cartonResult.boardLength}</div>
+              </div>
+              <div>
+                <label class="text-xs text-slate-400 block mb-1">纸板宽</label>
+                <div class="w-full px-3 py-2 border-b border-slate-200 text-center font-bold text-sky-600 bg-slate-50">${cartonResult.boardWidth}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 计算公式显示 -->
+          <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <div class="flex items-center justify-center gap-2 text-sm text-slate-600 flex-wrap">
+              <span>面积</span>
+              <span class="text-slate-400">×</span>
+              <span>平方单价</span>
+              <span class="text-slate-400">+</span>
+              <div class="flex items-center gap-1">
+                <span>加工费</span>
+                <input type="number" value="${cartonProcessFee}" onchange="cartonProcessFee=parseFloat(this.value)||0;render()" class="w-16 px-2 py-1 border border-slate-300 rounded text-center text-sm" />
+              </div>
+              <span class="text-slate-400">=</span>
+            </div>
+          </div>
+
+          <!-- 计算结果 -->
+          <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <div class="grid grid-cols-3 gap-4 text-center">
+              <div>
+                <div class="text-xs text-slate-400 mb-1">纸箱单价</div>
+                <div class="text-lg font-bold text-sky-600">฿${cartonResult.unitCost.toFixed(2)}</div>
+              </div>
+              <div>
+                <div class="text-xs text-slate-400 mb-1">纸箱价</div>
+                <div class="text-lg font-bold text-emerald-600">฿${cartonResult.unitPrice.toFixed(2)}</div>
+              </div>
+              <div>
+                <div class="text-xs text-slate-400 mb-1">毛利率</div>
+                <div class="flex items-center justify-center gap-1">
+                  <input type="number" value="${cartonProfit}" onchange="cartonProfit=parseFloat(this.value)||0;render()" class="w-12 px-1 py-1 border border-slate-300 rounded text-center text-sm font-bold" />
+                  <span class="text-slate-500">%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 公式展示 -->
+          <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <div class="flex items-center justify-center gap-1 text-sm font-mono bg-slate-50 p-3 rounded-lg">
+              <span class="text-slate-600">{</span>
+              <span class="text-slate-600">(长+宽)</span>
+              <span class="text-slate-600">*2+</span>
+              <span class="px-2 py-0.5 bg-white border border-slate-300 rounded text-sky-600 font-bold">${cartonExtra.width}</span>
+              <span class="text-slate-600">}</span>
+              <span class="text-slate-600">*</span>
+              <span class="text-slate-600">(宽+高+</span>
+              <span class="px-2 py-0.5 bg-white border border-slate-300 rounded text-sky-600 font-bold">${cartonExtra.height}</span>
+              <span class="text-slate-600">)</span>
+            </div>
+            <div class="text-center text-xs text-slate-400 mt-2">
+              = ${cartonResult.boardLength} × ${cartonResult.boardWidth} = ${(cartonResult.area * 1000000).toFixed(0)} mm² = ${cartonResult.area.toFixed(4)} ㎡
+            </div>
+          </div>
+
+          <!-- 数量和总价 -->
+          <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-sm text-slate-500">数量</span>
+                <input type="number" value="${cartonQty}" onchange="cartonQty=parseInt(this.value)||0;render()" class="w-20 px-2 py-1 border border-slate-300 rounded text-center font-medium" />
+                <span class="text-sm text-slate-400">个</span>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-slate-400">总价</div>
+                <div class="text-xl font-bold text-emerald-600">฿${cartonResult.totalPrice.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 操作按钮 -->
+          <div class="flex gap-3">
+            <button onclick="resetCarton()" class="flex-1 py-3 bg-white text-slate-500 font-medium rounded-xl border border-slate-200">
+              重置
+            </button>
+            <button onclick="saveToHistory()" class="flex-1 py-3 bg-sky-500 text-white font-medium rounded-xl">
+              保存
+            </button>
+            <button onclick="shareCarton()" class="flex-1 py-3 bg-emerald-500 text-white font-medium rounded-xl">
+              分享
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPaperPage() {
+      const catSections = categories.map(cat => {
+        const catPapers = getPapersByCategory(cat.id);
+        if (catPapers.length === 0) return '';
+        
+        const paperCards = catPapers.map(p => `
+          <div class="p-2 bg-slate-50 rounded-lg">
+            <div class="flex items-center gap-1">
+              <span class="text-xs font-bold bg-white px-1.5 py-0.5 rounded">${p.code}</span>
+              <span class="text-sm font-medium text-slate-700">${p.name}</span>
+            </div>
+            <div class="text-xs text-slate-400 mt-1">
+              ${p.supplier} · ${p.gsm}g · <span class="text-sky-600 font-medium">฿${toTHB(p.price, p.shipping, p.currency).toFixed(0)}/吨</span>${p.shipping ? ` (含运费$${p.shipping})` : ''}
+            </div>
+          </div>
+        `).join('');
+
+        return `
+          <div class="mb-4 last:mb-0">
+            <div class="flex items-center gap-2 mb-2">
+              <div class="w-2 h-4 rounded bg-gradient-to-b ${cat.color}"></div>
+              <span class="font-medium text-slate-700">${cat.name}</span>
+              <span class="text-xs text-slate-400">(${catPapers.length}种)</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">${paperCards}</div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="bg-white rounded-xl border border-slate-200 p-4">
+          <div class="text-sm text-slate-500 font-medium mb-3">原纸价格表</div>
+          ${catSections}
+        </div>
+      `;
+    }
+
+    function renderHistoryPage() {
+      if (history.length === 0) {
+        return `
+          <div class="bg-white rounded-xl border border-slate-200 p-8 text-center">
+            <svg class="w-12 h-12 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <p class="text-slate-400">暂无历史记录</p>
+          </div>
+        `;
+      }
+
+      const records = history.map(r => `
+        <div class="bg-white rounded-xl border border-slate-200 p-4">
+          <div class="flex justify-between items-start mb-2">
+            <div>
+              <span class="text-sm font-bold text-sky-600">${r.layers}层${r.fluteType}楞</span>
+              <span class="text-xs text-slate-400 ml-2">${r.code}</span>
+            </div>
+            <span class="text-xs text-slate-400">${r.time}</span>
+          </div>
+          <div class="text-xs text-slate-500 mb-2">
+            纸箱: ${r.size.length}×${r.size.width}×${r.size.height}mm
+            ${r.boardLength ? `· 纸板: ${r.boardLength}×${r.boardWidth}mm` : ''}
+          </div>
+          <div class="text-xs text-slate-500 mb-2">
+            数量: ${r.qty}个 ${r.profit ? `· 毛利: ${r.profit}%` : ''}
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-sm text-slate-500">单价 ฿${r.unitPrice?.toFixed(2) || '0.00'}</span>
+            <span class="text-lg font-bold text-emerald-600">฿${r.totalPrice?.toFixed(2) || '0.00'}</span>
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <div class="space-y-4">
+          <div class="flex justify-end">
+            <button onclick="history=[];saveData();render()" class="text-xs text-red-500">清空历史</button>
+          </div>
+          ${records}
+        </div>
+      `;
+    }
+
+    function renderSettingsPage() {
+      const tabs = [
+        { id: 'category', label: '分类管理' },
+        { id: 'paper', label: '纸种管理' },
+        { id: 'rate', label: '汇率设置' },
+        { id: 'flute', label: '瓦楞系数' },
+        { id: 'process', label: '加工费' },
+      ].map(t => `
+        <button onclick="settingTab='${t.id}';render()" class="flex-shrink-0 px-4 py-3 ${settingTab === t.id ? 'border-b-2 border-sky-500 text-sky-600 font-medium' : 'text-slate-400'}">${t.label}</button>
+      `).join('');
+
+      let content = '';
+
+      if (settingTab === 'category') {
+        const catItems = categories.map(cat => `
+          <div class="flex items-center gap-2 p-2 bg-slate-50 rounded-lg">
+            <div class="w-2 h-8 rounded bg-gradient-to-b ${cat.color}"></div>
+            <input value="${cat.name}" onchange="updateCategory('${cat.id}','name',this.value)" class="flex-1 bg-white border rounded px-2 py-1 text-sm min-w-0" />
+            <label class="flex items-center gap-1 text-xs"><input type="checkbox" ${cat.forFace ? 'checked' : ''} onchange="updateCategory('${cat.id}','forFace',this.checked)" />面</label>
+            <label class="flex items-center gap-1 text-xs"><input type="checkbox" ${cat.forCore ? 'checked' : ''} onchange="updateCategory('${cat.id}','forCore',this.checked)" />芯</label>
+            <button onclick="deleteCategory('${cat.id}')" class="p-1 text-red-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+        `).join('');
+        content = `<div class="space-y-2">${catItems}</div>`;
+      }
+
+      if (settingTab === 'paper') {
+        const catSections = categories.map(cat => {
+          const catPapers = getPapersByCategory(cat.id);
+          const isExpanded = expandedCategory === cat.id;
+          
+          const paperRows = catPapers.map(p => `
+            <div class="bg-slate-50 rounded p-2 text-xs space-y-1">
+              <div class="flex items-center gap-1">
+                <input value="${p.code}" onchange="updatePaper('${p.id}','code',this.value)" class="w-8 bg-white border rounded px-1 py-0.5 text-center font-bold" placeholder="代号" />
+                <input value="${p.supplier}" onchange="updatePaper('${p.id}','supplier',this.value)" class="w-12 bg-white border rounded px-1 py-0.5" placeholder="厂" />
+                <input value="${p.name}" onchange="updatePaper('${p.id}','name',this.value)" class="flex-1 bg-white border rounded px-1 py-0.5" placeholder="名称" />
+                <select onchange="movePaper('${p.id}',this.value)" class="w-16 bg-amber-50 border border-amber-300 rounded px-0.5 py-0.5 text-amber-700">
+                  <option value="">移动</option>
+                  ${categories.filter(c => c.id !== p.categoryId).map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+                </select>
+                <button onclick="deletePaper('${p.id}')" class="p-0.5 text-red-400">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-slate-400 w-8 text-center">克重</span>
+                <input type="number" value="${p.gsm}" onchange="updatePaper('${p.id}','gsm',this.value)" class="w-14 bg-white border rounded px-1 py-0.5 text-center" />
+                <span class="text-slate-400 w-8 text-center">出厂</span>
+                <input type="number" value="${p.price}" onchange="updatePaper('${p.id}','price',this.value)" class="w-14 bg-white border rounded px-1 py-0.5 text-center" />
+                <span class="text-slate-400 w-8 text-center">运费</span>
+                <input type="number" value="${p.shipping || 0}" onchange="updatePaper('${p.id}','shipping',this.value)" class="w-14 bg-sky-50 border border-sky-300 rounded px-1 py-0.5 text-center" placeholder="0" />
+                <select onchange="updatePaper('${p.id}','currency',this.value)" class="w-10 bg-white border rounded px-0.5 py-0.5">
+                  <option value="USD" ${p.currency === 'USD' ? 'selected' : ''}>$</option>
+                  <option value="THB" ${p.currency === 'THB' ? 'selected' : ''}>฿</option>
+                  <option value="CNY" ${p.currency === 'CNY' ? 'selected' : ''}>¥</option>
+                </select>
+              </div>
+            </div>
+          `).join('');
+
+          // 添加新纸种表单
+          const addForm = isExpanded ? `
+            <div class="bg-sky-50 rounded p-2 text-xs space-y-1 border border-dashed border-sky-300">
+              <div class="flex items-center gap-1">
+                <input id="new-code-${cat.id}" placeholder="代号" class="w-8 bg-white border rounded px-1 py-0.5 text-center font-bold" />
+                <input id="new-supplier-${cat.id}" placeholder="厂" class="w-12 bg-white border rounded px-1 py-0.5" />
+                <input id="new-name-${cat.id}" placeholder="名称" class="flex-1 bg-white border rounded px-1 py-0.5" />
+                <button onclick="addNewPaper('${cat.id}')" class="px-2 py-0.5 bg-sky-500 text-white rounded">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                </button>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-slate-400 w-8 text-center">克重</span>
+                <input id="new-gsm-${cat.id}" type="number" placeholder="0" class="w-14 bg-white border rounded px-1 py-0.5 text-center" />
+                <span class="text-slate-400 w-8 text-center">出厂</span>
+                <input id="new-price-${cat.id}" type="number" placeholder="0" class="w-14 bg-white border rounded px-1 py-0.5 text-center" />
+                <span class="text-slate-400 w-8 text-center">运费</span>
+                <input id="new-shipping-${cat.id}" type="number" placeholder="0" class="w-14 bg-white border rounded px-1 py-0.5 text-center" />
+                <select id="new-currency-${cat.id}" class="w-10 bg-white border rounded px-0.5 py-0.5">
+                  <option value="USD">$</option>
+                  <option value="THB">฿</option>
+                  <option value="CNY">¥</option>
+                </select>
+              </div>
+            </div>
+          ` : '';
+
+          return `
+            <div class="border rounded-xl overflow-hidden">
+              <button onclick="expandedCategory='${isExpanded ? '' : cat.id}';render()" class="w-full px-3 py-2 bg-slate-50 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <div class="w-2 h-5 rounded bg-gradient-to-b ${cat.color}"></div>
+                  <span class="font-medium text-slate-700 text-sm">${cat.name}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs text-slate-400">${catPapers.length}种</span>
+                  <svg class="w-4 h-4 transition-transform ${isExpanded ? 'rotate-90' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </div>
+              </button>
+              ${isExpanded ? `<div class="p-2 space-y-1.5 bg-white">${paperRows}${addForm}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+        content = `<div class="space-y-3">${catSections}</div>`;
+      }
+
+      if (settingTab === 'rate') {
+        content = `
+          <div class="space-y-3">
+            <p class="text-xs text-slate-400">默认汇率（兑换为泰铢）</p>
+            <div class="p-3 bg-sky-50 rounded-xl border border-sky-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-medium">¥ 人民币</span>
+                <div class="flex items-center gap-1">
+                  <span class="text-sm">1¥ =</span>
+                  <input type="number" step="0.01" value="${defaultRates.CNY}" onchange="defaultRates.CNY=parseFloat(this.value)||1;saveData();render()" class="w-16 bg-white border rounded px-2 py-1 text-center text-sm" />
+                  <span class="text-sm">฿</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="font-medium">$ 美金</span>
+                <div class="flex items-center gap-1">
+                  <span class="text-sm">1$ =</span>
+                  <input type="number" step="0.01" value="${defaultRates.USD}" onchange="defaultRates.USD=parseFloat(this.value)||1;saveData();render()" class="w-16 bg-white border rounded px-2 py-1 text-center text-sm" />
+                  <span class="text-sm">฿</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (settingTab === 'flute') {
+        const fluteRows = Object.entries(fluteFactors).map(([type, val]) => `
+          <div class="flex items-center justify-between p-3 bg-sky-50 rounded-xl">
+            <span class="font-bold text-sky-700">${type}楞</span>
+            <input type="number" step="0.01" value="${val}" onchange="fluteFactors['${type}']=parseFloat(this.value)||1;saveData();render()" class="w-20 bg-white border border-sky-300 rounded-lg px-2 py-1 text-center" />
+          </div>
+        `).join('');
+        content = `
+          <div class="space-y-2">
+            ${fluteRows}
+            <div class="p-3 bg-slate-100 rounded-xl">
+              <div class="flex items-center justify-between">
+                <span class="font-medium text-slate-700">损耗系数</span>
+                <input type="number" step="0.01" value="${wasteFactor}" onchange="wasteFactor=parseFloat(this.value)||1;saveData();render()" class="w-20 bg-white border border-slate-300 rounded-lg px-2 py-1 text-center" />
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (settingTab === 'process') {
+        const feeRows = Object.entries(processFees).map(([key, val]) => {
+          const labels = { glue: '🧴 胶水', steam: '💨 蒸汽', labor: '👷 人工', electric: '⚡ 电费', other: '📦 其他' };
+          return `
+            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+              <span>${labels[key]}</span>
+              <input type="number" step="0.01" value="${val}" onchange="processFees['${key}']=parseFloat(this.value)||0;saveData();render()" class="w-20 bg-white border rounded-lg px-2 py-1 text-center" />
+            </div>
+          `;
+        }).join('');
+        const total = Object.values(processFees).reduce((a, b) => a + b, 0);
+        content = `
+          <div class="space-y-2">
+            <p class="text-xs text-slate-400">单位: ฿/㎡</p>
+            ${feeRows}
+            <div class="p-3 bg-sky-100 rounded-xl flex justify-between">
+              <span class="font-bold text-sky-700">合计</span>
+              <span class="font-bold text-sky-700">฿${total.toFixed(2)}/㎡</span>
+            </div>
+          </div>
+        `;
+      }
+
+      // 按钮只在加工费页面显示
+      const actionButtons = settingTab === 'process' ? `
+        <button onclick="saveData();alert('保存成功!')" class="w-full mt-4 py-3 bg-sky-500 text-white font-medium rounded-xl flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          保存设置
+        </button>
+        <div class="flex gap-3 mt-3">
+          <button onclick="exportConfig()" class="flex-1 py-3 bg-emerald-500 text-white font-medium rounded-xl flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            导出配置
+          </button>
+          <button onclick="showImportDialog()" class="flex-1 py-3 bg-amber-500 text-white font-medium rounded-xl flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            导入配置
+          </button>
+        </div>
+        <button onclick="resetToDefault()" class="w-full mt-3 py-2 bg-red-100 text-red-600 font-medium rounded-xl flex items-center justify-center gap-2 text-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          重置为默认数据
+        </button>
+        <p class="text-xs text-slate-400 text-center mt-2">💡 导出配置发给员工，员工导入即可同步</p>
+      ` : '';
+
+      return `
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div class="flex border-b overflow-x-auto text-sm hide-scrollbar">${tabs}</div>
+          <div class="p-4 max-h-[50vh] overflow-y-auto">${content}</div>
+        </div>
+        ${actionButtons}
+      `;
+    }
+
+    // 设置操作
+    function updateCategory(id, field, value) {
+      const cat = categories.find(c => c.id === id);
+      if (cat) {
+        if (field === 'forFace' || field === 'forCore') {
+          cat[field] = value;
+        } else {
+          cat[field] = value;
+        }
+      }
+      saveData();
+      render();
+    }
+
+    function deleteCategory(id) {
+      categories = categories.filter(c => c.id !== id);
+      papers = papers.filter(p => p.categoryId !== id);
+      saveData();
+      render();
+    }
+
+    function updatePaper(id, field, value) {
+      const paper = papers.find(p => p.id === id);
+      if (paper) {
+        if (['gsm', 'price', 'shipping'].includes(field)) {
+          paper[field] = parseFloat(value) || 0;
+        } else {
+          paper[field] = value;
+        }
+      }
+      saveData();
+      render();
+    }
+
+    function deletePaper(id) {
+      papers = papers.filter(p => p.id !== id);
+      saveData();
+      render();
+    }
+
+    // 移动纸种到其他分类
+    function movePaper(id, newCategoryId) {
+      if (!newCategoryId) return;
+      const paper = papers.find(p => p.id === id);
+      if (paper) {
+        paper.categoryId = newCategoryId;
+        saveData();
+        render();
+      }
+    }
+
+    // 添加新纸种
+    function addNewPaper(categoryId) {
+      const code = document.getElementById('new-code-' + categoryId)?.value;
+      const supplier = document.getElementById('new-supplier-' + categoryId)?.value;
+      const name = document.getElementById('new-name-' + categoryId)?.value;
+      const gsm = document.getElementById('new-gsm-' + categoryId)?.value;
+      const price = document.getElementById('new-price-' + categoryId)?.value;
+      const shipping = document.getElementById('new-shipping-' + categoryId)?.value;
+      const currency = document.getElementById('new-currency-' + categoryId)?.value || 'USD';
+      
+      if (!code || !gsm || !price) {
+        alert('请填写代号、克重和价格');
+        return;
+      }
+      
+      const newPaper = {
+        id: 'paper-' + Date.now(),
+        categoryId: categoryId,
+        code: code,
+        supplier: supplier || '',
+        name: name || '',
+        gsm: parseFloat(gsm) || 0,
+        price: parseFloat(price) || 0,
+        shipping: parseFloat(shipping) || 0,
+        currency: currency
+      };
+      
+      papers.push(newPaper);
+      saveData();
+      render();
+    }
+
+    // 保存数据到localStorage
+    function saveData() {
+      localStorage.setItem('board-quote-papers', JSON.stringify(papers));
+      localStorage.setItem('board-quote-categories', JSON.stringify(categories));
+      localStorage.setItem('board-quote-rates', JSON.stringify(defaultRates));
+      localStorage.setItem('board-quote-flute', JSON.stringify(fluteFactors));
+      localStorage.setItem('board-quote-waste', JSON.stringify(wasteFactor));
+      localStorage.setItem('board-quote-process', JSON.stringify(processFees));
+      localStorage.setItem('board-quote-history', JSON.stringify(history));
+    }
+
+    // 从localStorage加载数据
+    function loadData() {
+      try {
+        const savedPapers = localStorage.getItem('board-quote-papers');
+        const savedCategories = localStorage.getItem('board-quote-categories');
+        const savedRates = localStorage.getItem('board-quote-rates');
+        const savedFlute = localStorage.getItem('board-quote-flute');
+        const savedWaste = localStorage.getItem('board-quote-waste');
+        const savedProcess = localStorage.getItem('board-quote-process');
+        const savedHistory = localStorage.getItem('board-quote-history');
+        
+        if (savedPapers) papers = JSON.parse(savedPapers);
+        if (savedCategories) categories = JSON.parse(savedCategories);
+        if (savedRates) defaultRates = JSON.parse(savedRates);
+        if (savedFlute) fluteFactors = JSON.parse(savedFlute);
+        if (savedWaste) wasteFactor = JSON.parse(savedWaste);
+        if (savedProcess) processFees = JSON.parse(savedProcess);
+        if (savedHistory) history = JSON.parse(savedHistory);
+      } catch (e) {
+        console.log('加载数据失败', e);
+      }
+    }
+
+    // 导出配置
+    function exportConfig() {
+      const config = {
+        version: '1.0',
+        exportTime: new Date().toLocaleString(),
+        papers,
+        categories,
+        defaultRates,
+        fluteFactors,
+        wasteFactor,
+        processFees
+      };
+      const json = JSON.stringify(config);
+      
+      // 复制到剪贴板
+      navigator.clipboard.writeText(json).then(() => {
+        alert('配置已复制到剪贴板！\n\n直接发送给员工，员工点击"导入配置"粘贴即可同步。');
+      }).catch(() => {
+        // 如果剪贴板失败，显示文本框让用户手动复制
+        showExportText(json);
+      });
+    }
+
+    // 显示导出文本（备用）
+    function showExportText(json) {
+      const div = document.createElement('div');
+      div.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4';
+      div.innerHTML = `
+        <div class="bg-white rounded-xl p-4 w-full max-w-md max-h-[80vh] flex flex-col">
+          <div class="font-bold text-slate-700 mb-2">复制以下配置发送给员工：</div>
+          <textarea class="flex-1 border rounded-lg p-2 text-xs font-mono min-h-[200px]" readonly>${json}</textarea>
+          <div class="flex gap-2 mt-3">
+            <button onclick="this.parentElement.parentElement.parentElement.remove()" class="flex-1 py-2 bg-slate-200 rounded-lg">关闭</button>
+            <button onclick="navigator.clipboard.writeText('${json.replace(/'/g, "\\'")}');alert('已复制!')" class="flex-1 py-2 bg-sky-500 text-white rounded-lg">复制</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(div);
+    }
+
+    // 显示导入对话框
+    function showImportDialog() {
+      const div = document.createElement('div');
+      div.id = 'import-dialog';
+      div.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4';
+      div.innerHTML = `
+        <div class="bg-white rounded-xl p-4 w-full max-w-md">
+          <div class="font-bold text-slate-700 mb-2">粘贴配置内容：</div>
+          <textarea id="import-text" class="w-full border rounded-lg p-2 text-xs font-mono h-40" placeholder="在此粘贴从中控收到的配置..."></textarea>
+          <div class="flex gap-2 mt-3">
+            <button onclick="document.getElementById('import-dialog').remove()" class="flex-1 py-2 bg-slate-200 rounded-lg">取消</button>
+            <button onclick="importConfig()" class="flex-1 py-2 bg-amber-500 text-white rounded-lg">导入</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(div);
+    }
+
+    // 导入配置
+    function importConfig() {
+      const text = document.getElementById('import-text')?.value;
+      if (!text) {
+        alert('请粘贴配置内容');
+        return;
+      }
+      
+      try {
+        const config = JSON.parse(text);
+        
+        // 验证配置
+        if (!config.papers || !config.categories) {
+          alert('配置格式不正确');
+          return;
+        }
+        
+        // 应用配置
+        papers = config.papers;
+        categories = config.categories;
+        if (config.defaultRates) defaultRates = config.defaultRates;
+        if (config.fluteFactors) fluteFactors = config.fluteFactors;
+        if (config.wasteFactor) wasteFactor = config.wasteFactor;
+        if (config.processFees) processFees = config.processFees;
+        
+        // 保存并刷新
+        saveData();
+        document.getElementById('import-dialog')?.remove();
+        render();
+        
+        alert('导入成功！\n\n配置时间: ' + (config.exportTime || '未知'));
+      } catch (e) {
+        alert('导入失败，请检查配置格式是否正确');
+      }
+    }
+
+    // 重置为默认数据
+    function resetToDefault() {
+      if (!confirm('确定要重置所有数据吗？\n\n这将清除所有自定义设置，恢复到初始状态。')) {
+        return;
+      }
+      
+      // 清除localStorage
+      localStorage.removeItem('board-quote-papers');
+      localStorage.removeItem('board-quote-categories');
+      localStorage.removeItem('board-quote-rates');
+      localStorage.removeItem('board-quote-flute');
+      localStorage.removeItem('board-quote-waste');
+      localStorage.removeItem('board-quote-process');
+      localStorage.removeItem('board-quote-history');
+      
+      // 重置为初始数据
+      categories = [
+        { id: 'kraft', name: '普通牛卡', color: 'from-amber-400 to-orange-500', forFace: true, forCore: true, order: 1 },
+        { id: 'high-kraft', name: '高强牛卡', color: 'from-orange-500 to-red-500', forFace: true, forCore: true, order: 2 },
+        { id: 'white', name: '白挂面', color: 'from-slate-300 to-slate-500', forFace: true, forCore: false, order: 3 },
+        { id: 'durian', name: '榴莲黄', color: 'from-yellow-400 to-amber-500', forFace: true, forCore: false, order: 4 },
+        { id: 'core', name: '芯瓦纸', color: 'from-sky-400 to-blue-500', forFace: false, forCore: true, order: 5 },
+        { id: 'high-burst', name: '高耐破', color: 'from-rose-400 to-pink-500', forFace: true, forCore: true, order: 6 },
+      ];
+      
+      papers = [
+        { id: 'jl-hw105', categoryId: 'core', code: '1', supplier: '玖龙', name: '海瓦105g', gsm: 105, price: 375, shipping: 0, currency: 'USD' },
+        { id: 'jl-hw125', categoryId: 'core', code: '2', supplier: '玖龙', name: '海瓦125g', gsm: 125, price: 375, shipping: 0, currency: 'USD' },
+        { id: 'jl-jz160', categoryId: 'high-burst', code: 'N', supplier: '玖龙', name: '玖再160g', gsm: 160, price: 500, shipping: 0, currency: 'USD' },
+        { id: 'jl-jz190', categoryId: 'high-burst', code: 'Y', supplier: '玖龙', name: '玖再190g', gsm: 190, price: 500, shipping: 0, currency: 'USD' },
+        { id: 'jl-jz230', categoryId: 'high-burst', code: 'T', supplier: '玖龙', name: '玖再230g', gsm: 230, price: 500, shipping: 0, currency: 'USD' },
+        { id: 'jl-hz125', categoryId: 'kraft', code: 'K', supplier: '玖龙', name: '海再125g', gsm: 125, price: 420, shipping: 0, currency: 'USD' },
+        { id: 'jl-hz140', categoryId: 'kraft', code: 'P', supplier: '玖龙', name: '海再140g', gsm: 140, price: 410, shipping: 0, currency: 'USD' },
+        { id: 'ty-100', categoryId: 'kraft', code: 'B', supplier: '太阳', name: '100', gsm: 100, price: 411, shipping: 0, currency: 'USD' },
+        { id: 'ty-160', categoryId: 'kraft', code: 'R', supplier: '太阳', name: '160', gsm: 160, price: 381, shipping: 0, currency: 'USD' },
+        { id: 'ty-190', categoryId: 'kraft', code: 'H', supplier: '太阳', name: '190', gsm: 190, price: 381, shipping: 0, currency: 'USD' },
+        { id: 'lw-250', categoryId: 'kraft', code: 'S', supplier: '理文', name: '250', gsm: 250, price: 440, shipping: 0, currency: 'USD' },
+        { id: 'lw-w140', categoryId: 'white', code: 'W', supplier: '理文', name: '白面140', gsm: 140, price: 645, shipping: 0, currency: 'USD' },
+        { id: 'lw-w170', categoryId: 'white', code: 'X', supplier: '理文', name: '白面170', gsm: 170, price: 645, shipping: 0, currency: 'USD' },
+        { id: 'scg-cf90', categoryId: 'core', code: '9', supplier: 'SCG', name: 'CF90', gsm: 90, price: 14250, shipping: 0, currency: 'THB' },
+        { id: 'scg-ca150', categoryId: 'core', code: '5', supplier: 'SCG', name: 'CA150', gsm: 150, price: 13250, shipping: 0, currency: 'THB' },
+        { id: 'scg-caf185', categoryId: 'core', code: '8', supplier: 'SCG', name: 'CAF185', gsm: 185, price: 13500, shipping: 0, currency: 'THB' },
+        { id: 'scg-ta125', categoryId: 'durian', code: 'D', supplier: 'SCG', name: 'TA125', gsm: 125, price: 21500, shipping: 0, currency: 'THB' },
+      ];
+      
+      fluteFactors = { A: 1.52, B: 1.36, C: 1.48, E: 1.26 };
+      wasteFactor = 1.08;
+      processFees = { glue: 0.15, steam: 0.12, labor: 0.25, electric: 0.08, other: 0.10 };
+      defaultRates = { CNY: 4.85, USD: 34.5 };
+      history = [];
+      
+      render();
+      alert('已重置为默认数据！');
+    }
+
+    // 点击外部关闭下拉
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.relative')) {
+        if (openDropdown !== null) {
+          openDropdown = null;
+          render();
+        }
+      }
+    });
+
+    // 初始化
+    loadData();
+    render();
+  </script>
+</body>
+</html>
